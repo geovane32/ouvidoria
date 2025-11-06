@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ouvidoria - EEMP do Campo Irmã Tereza Cristina</title>
+    <!-- Carrega Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carrega a biblioteca de ícones Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Fonte Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Esconde elementos por padrão */
+        .hidden {
+            display: none;
+        }
+
+        /* Animação de pulsar para o botão de gravação */
+        .recording-pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto max-w-4xl p-4 min-h-screen flex flex-col">
+        <!-- Cabeçalho -->
+        <header class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 mb-6">
+            <div class="flex items-center space-x-4">
+                <i class="ph-duotone ph-buildings text-blue-700 text-5xl"></i>
+                <div>
+                    <h1 class="text-2xl font-bold text-blue-800">Ouvidoria EEMP do Campo</h1>
+                    <p class="text-lg text-gray-600">Irmã Tereza Cristina</p>
+                </div>
+            </div>
+            <p class="mt-4 text-gray-700">Bem-vindo! Este é um canal seguro para enviar suas sugestões, elogios ou reclamações. Você pode fazer isso de forma anônima ou se identificando.</p>
+        </header>
+
+        <!-- Seleção de Abas -->
+        <div class="flex mb-4 bg-white rounded-lg shadow-sm border border-gray-200 p-1">
+            <button id="tab-submit" class="tab-button flex-1 py-3 px-4 rounded-md font-semibold text-sm text-center bg-blue-600 text-white shadow">
+                <i class="ph ph-microphone-stage mr-2"></i> Enviar Relato
+            </button>
+            <button id="tab-admin" class="tab-button flex-1 py-3 px-4 rounded-md font-semibold text-sm text-center text-gray-600 hover:bg-gray-50">
+                <i class="ph ph-user-shield mr-2"></i> Administração
+            </button>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1">
+            <!-- ABA: Enviar Relato (Padrão) -->
+            <div id="view-submit" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <form id="submission-form">
+                    <div class="space-y-6">
+                        <!-- Identificação -->
+                        <div>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="identify-checkbox" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300">
+                                <span class="font-medium text-gray-800">Desejo me identificar (Opcional)</span>
+                            </label>
+                        </div>
+
+                        <div id="identity-fields" class="hidden space-y-4 pt-2 border-t border-gray-200">
+                            <div>
+                                <label for="submitter-name" class="block text-sm font-medium text-gray-700 mb-1">Seu nome</label>
+                                <input type="text" id="submitter-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Digite seu nome completo">
+                            </div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div>
+                            <label for="submitter-description" class="block text-sm font-medium text-gray-700 mb-1">Descrição (Opcional)</label>
+                            <textarea id="submitter-description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Descreva brevemente o motivo do seu contato..."></textarea>
+                        </div>
+
+                        <!-- Opções de Áudio -->
+                        <div class="space-y-4">
+                            <p class="font-medium text-gray-800">Seu Áudio</p>
+                            
+                            <!-- 1. Gravar Áudio -->
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-4 sm:space-y-0">
+                                <button type="button" id="record-button" class="flex-shrink-0 w-full sm:w-auto flex items-center justify-center px-6 py-3 bg-red-600 text-white font-bold rounded-lg shadow-md hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                                    <i class="ph-fill ph-microphone text-2xl mr-2"></i>
+                                    <span id="record-text">Gravar Áudio Agora</span>
+                                </button>
+                                <p id="record-status" class="text-sm text-gray-600 text-center sm:text-left"></p>
+                            </div>
+
+                            <!-- 2. Enviar Arquivo -->
+                            <div class="text-center text-sm font-medium text-gray-500 my-4">OU</div>
+                            
+                            <div class="flex items-center justify-center w-full">
+                                <label for="audio-file-input" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <i class="ph ph-upload-simple text-4xl text-gray-500 mb-3"></i>
+                                        <p class="mb-2 text-sm text-gray-600"><span class="font-semibold">Clique para enviar</span> ou arraste e solte</p>
+                                        <p class="text-xs text-gray-500">MP3, WAV, OGG, M4A (MAX. 10MB)</p>
+                                    </div>
+                                    <input id="audio-file-input" type="file" class="hidden" accept="audio/*">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Player de Pré-visualização -->
+                        <div id="audio-preview-container" class="hidden w-full space-y-2">
+                            <p class="text-sm font-medium text-gray-700">Pré-visualização do Áudio:</p>
+                            <audio id="audio-player" controls class="w-full rounded-lg"></audio>
+                            <button type="button" id="remove-audio-button" class="text-sm text-red-600 hover:text-red-800 font-medium">Remover áudio</button>
+                        </div>
+
+                        <!-- Envio -->
+                        <div class="pt-4 border-t border-gray-200">
+                            <button type="submit" id="submit-button" class="w-full flex items-center justify-center py-3 px-6 bg-blue-600 text-white font-bold rounded-lg shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                                <span id="submit-text">Enviar Relato</span>
+                                <i id="submit-spinner" class="ph ph-spinner-gap animate-spin text-2xl hidden ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <!-- Mensagem de Status -->
+                <div id="submission-status" class="mt-4 text-center"></div>
+            </div>
+
+            <!-- ABA: Administração (Oculta por padrão) -->
+            <div id="view-admin" class="hidden">
+                <!-- Tela de Login do Admin -->
+                <div id="admin-login-form" class="bg-white p-8 rounded-xl shadow-lg border border-gray-200 max-w-md mx-auto">
+                    <form id="login-form">
+                        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Acesso Restrito</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="admin-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" id="admin-email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="admin@escola.com">
+                            </div>
+                            <div>
+                                <label for="admin-password" class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                                <input type="password" id="admin-password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Entrar
+                            </button>
+                            <p id="login-error" class="text-sm text-red-600 text-center"></p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Conteúdo do Admin (Oculto até o login) -->
+                <div id="admin-content" class="hidden bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800">Relatos Recebidos</h2>
+                        <button id="logout-button" class="flex items-center py-2 px-4 bg-red-100 text-red-700 font-semibold rounded-lg shadow-sm hover:bg-red-200 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <i class="ph ph-sign-out mr-2"></i> Sair
+                        </button>
+                    </div>
+                    <div id="reports-list" class="space-y-6">
+                        <!-- Relatos serão inseridos aqui -->
+                        <p id="loading-reports" class="text-gray-600 text-center py-10">Carregando relatos...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Rodapé -->
+        <footer class="text-center p-6 text-sm text-gray-500">
+            Aplicativo de Ouvidoria &copy; <span id="current-year"></span>.
+        </footer>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Importações modulares do Firebase v11
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            onSnapshot, 
+            doc, 
+            deleteDoc,
+            serverTimestamp,
+            setLogLevel,
+            query,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { 
+            getStorage, 
+            ref, 
+            uploadBytes, 
+            getDownloadURL,
+            deleteObject
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // --- CONFIGURAÇÃO OBRIGATÓRIA ---
+        // 1. Substitua pelo UID do usuário admin criado no Console do Firebase
+        const ADMIN_UID = "MUNrfpSJJyQFBGsWtMf3ZnaL3hQ2"; 
+        // ---------------------------------
+
+        // Configuração do Firebase (fornecida pelo ambiente)
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-ouvidoria-app';
+
+        // Inicializar Firebase
+        let app, auth, db, storage;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            storage = getStorage(app);
+            setLogLevel('Debug');
+        } catch (error) {
+            console.error("Erro ao inicializar o Firebase:", error);
+            document.body.innerHTML = "<h1 style='color: red; text-align: center; margin-top: 50px;'>Erro de Configuração do Firebase. Verifique o console.</h1>";
+        }
+
+        // Referências do DOM
+        const tabSubmit = document.getElementById('tab-submit');
+        const tabAdmin = document.getElementById('tab-admin');
+        const viewSubmit = document.getElementById('view-submit');
+        const viewAdmin = document.getElementById('view-admin');
+        
+        const identifyCheckbox = document.getElementById('identify-checkbox');
+        const identityFields = document.getElementById('identity-fields');
+        const submitterNameInput = document.getElementById('submitter-name');
+        const submitterDescriptionInput = document.getElementById('submitter-description');
+        
+        const recordButton = document.getElementById('record-button');
+        const recordText = document.getElementById('record-text');
+        const recordStatus = document.getElementById('record-status');
+        const audioFileInput = document.getElementById('audio-file-input');
+        
+        const audioPreviewContainer = document.getElementById('audio-preview-container');
+        const audioPlayer = document.getElementById('audio-player');
+        const removeAudioButton = document.getElementById('remove-audio-button');
+        
+        const submissionForm = document.getElementById('submission-form');
+        const submitButton = document.getElementById('submit-button');
+        const submitText = document.getElementById('submit-text');
+        const submitSpinner = document.getElementById('submit-spinner');
+        const submissionStatus = document.getElementById('submission-status');
+
+        const adminLoginForm = document.getElementById('admin-login-form');
+        const loginForm = document.getElementById('login-form');
+        const adminEmailInput = document.getElementById('admin-email');
+        const adminPasswordInput = document.getElementById('admin-password');
+        const loginError = document.getElementById('login-error');
+        
+        const adminContent = document.getElementById('admin-content');
+        const reportsList = document.getElementById('reports-list');
+        const loadingReports = document.getElementById('loading-reports');
+        const logoutButton = document.getElementById('logout-button');
+
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Variáveis de Estado
+        let currentUserId = null;
+        let isAdmin = false;
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBlob = null;
+        let isRecording = false;
+        let firestoreUnsubscribe = null;
+
+        // --- LÓGICA DE AUTENTICAÇÃO ---
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Usuário está logado
+                currentUserId = user.uid;
+                
+                if (user.isAnonymous) {
+                    isAdmin = false;
+                } else {
+                    // Verificar se é o admin
+                    isAdmin = (user.uid === ADMIN_UID);
+                }
+                
+                updateUIForAuthState();
+                
+            } else {
+                // Usuário não está logado, logar anonimamente
+                try {
+                    await signInAnonymously(auth);
+                } catch (error) {
+                    console.error("Erro ao logar anonimamente:", error);
+                    submissionStatus.innerHTML = `<span class="text-red-600 font-medium">Erro de conexão. Tente recarregar a página.</span>`;
+                }
+            }
+        });
+
+        function updateUIForAuthState() {
+            if (isAdmin) {
+                // É Admin
+                adminLoginForm.classList.add('hidden');
+                adminContent.classList.remove('hidden');
+                tabAdmin.classList.add('bg-blue-600', 'text-white', 'shadow');
+                
+                // Carregar os relatos
+                loadAdminReports();
+            } else {
+                // Não é Admin (anônimo ou outro usuário)
+                adminLoginForm.classList.remove('hidden');
+                adminContent.classList.add('hidden');
+                
+                // Se o listener de relatos estiver ativo, cancele-o
+                if (firestoreUnsubscribe) {
+                    firestoreUnsubscribe();
+                    firestoreUnsubscribe = null;
+                }
+            }
+        }
+
+        // Login do Admin
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = adminEmailInput.value;
+            const password = adminPasswordInput.value;
+            loginError.textContent = '';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                // onAuthStateChanged cuidará da atualização da UI
+            } catch (error) {
+                console.error("Erro no login:", error.code);
+                loginError.textContent = 'Email ou senha inválidos.';
+            }
+        });
+
+        // Logout
+        logoutButton.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                isAdmin = false;
+                currentUserId = null;
+                // onAuthStateChanged irá logar anonimamente
+                // e a UI será atualizada
+                switchToView('submit');
+            } catch (error) {
+                console.error("Erro ao sair:", error);
+            }
+        });
+
+        // --- LÓGICA DE NAVEGAÇÃO (ABAS) ---
+
+        function switchToView(viewName) {
+            if (viewName === 'submit') {
+                viewSubmit.classList.remove('hidden');
+                viewAdmin.classList.add('hidden');
+                
+                tabSubmit.classList.add('bg-blue-600', 'text-white', 'shadow');
+                tabAdmin.classList.remove('bg-blue-600', 'text-white', 'shadow');
+            } else if (viewName === 'admin') {
+                viewSubmit.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+
+                tabAdmin.classList.add('bg-blue-600', 'text-white', 'shadow');
+                tabSubmit.classList.remove('bg-blue-600', 'text-white', 'shadow');
+            }
+        }
+
+        tabSubmit.addEventListener('click', () => switchToView('submit'));
+        tabAdmin.addEventListener('click', () => switchToView('admin'));
+
+        // --- LÓGICA DE ENVIO (SUBMISSION) ---
+
+        // Mostrar/Ocultar campos de identificação
+        identifyCheckbox.addEventListener('change', () => {
+            identityFields.classList.toggle('hidden');
+        });
+
+        // Gravação de Áudio
+        recordButton.addEventListener('click', async () => {
+            if (isRecording) {
+                // Parar gravação
+                mediaRecorder.stop();
+                recordButton.classList.remove('bg-yellow-500', 'hover:bg-yellow-600', 'recording-pulse');
+                recordButton.classList.add('bg-red-600', 'hover:bg-red-700');
+                recordText.textContent = 'Gravar Áudio Agora';
+                recordStatus.textContent = 'Gravação concluída. Processando...';
+                isRecording = false;
+            } else {
+                // Iniciar gravação
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        audioBlob = new Blob(audioChunks, { type: 'audio/wav' }); // Salvar como WAV
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        showAudioPreview(audioUrl);
+                        recordStatus.textContent = 'Gravação pronta para envio.';
+                        
+                        // Limpa o stream
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordButton.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    recordButton.classList.add('bg-yellow-500', 'hover:bg-yellow-600', 'recording-pulse');
+                    recordText.textContent = 'Parar Gravação';
+                    recordStatus.textContent = 'Gravando... fale agora.';
+                    
+                    // Reseta o input de arquivo se houver
+                    resetAudioFile();
+
+                } catch (error) {
+                    console.error("Erro ao acessar microfone:", error);
+                    recordStatus.textContent = 'Erro ao acessar o microfone. Verifique as permissões.';
+                }
+            }
+        });
+
+        // Envio de Arquivo de Áudio
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('audio/')) {
+                audioBlob = file;
+                const audioUrl = URL.createObjectURL(file);
+                showAudioPreview(audioUrl);
+                
+                // Para a gravação se estiver ocorrendo
+                if (isRecording) {
+                    mediaRecorder.stop();
+                    recordButton.classList.remove('bg-yellow-500', 'hover:bg-yellow-600', 'recording-pulse');
+                    recordButton.classList.add('bg-red-600', 'hover:bg-red-700');
+                    recordText.textContent = 'Gravar Áudio Agora';
+                    recordStatus.textContent = '';
+                    isRecording = false;
+                }
+            } else {
+                alert("Por favor, selecione um arquivo de áudio válido.");
+                resetAudioFile();
+            }
+        });
+
+        function showAudioPreview(url) {
+            audioPlayer.src = url;
+            audioPreviewContainer.classList.remove('hidden');
+            submitButton.disabled = false;
+        }
+
+        function resetAudioFile() {
+            audioBlob = null;
+            audioPlayer.src = '';
+            audioPreviewContainer.classList.add('hidden');
+            audioFileInput.value = null; // Reseta o input de arquivo
+            submitButton.disabled = true;
+        }
+
+        removeAudioButton.addEventListener('click', resetAudioFile);
+
+        // Submissão do Formulário
+        submissionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!audioBlob) {
+                showStatusMessage('Por favor, grave ou selecione um áudio.', 'error');
+                return;
+            }
+
+            if (!currentUserId) {
+                showStatusMessage('Erro de autenticação. Tente recarregar a página.', 'error');
+                return;
+            }
+
+            // Mostrar loading
+            setLoading(true);
+
+            try {
+                // 1. Fazer upload do áudio para o Firebase Storage
+                const fileExtension = audioBlob.type.split('/')[1]?.split(';')[0] || 'wav';
+                const storagePath = `ouvidoria/${appId}/${currentUserId}/${new Date().getTime()}.${fileExtension}`;
+                const storageRef = ref(storage, storagePath);
+                
+                const snapshot = await uploadBytes(storageRef, audioBlob);
+                
+                // 2. Obter a URL de download
+                const downloadURL = await getDownloadURL(snapshot.ref);
+
+                // 3. Salvar metadados no Firestore
+                const isAnonymous = !identifyCheckbox.checked;
+                const name = isAnonymous ? "Anônimo" : submitterNameInput.value.trim();
+                const description = submitterDescriptionInput.value.trim();
+                
+                const reportsCollection = collection(db, `artifacts/${appId}/public/data/ouvidoria_reports`);
+                
+                await addDoc(reportsCollection, {
+                    submitterName: name,
+                    description: description,
+                    audioURL: downloadURL,
+                    storagePath: storagePath, // Salvar o caminho para permitir exclusão
+                    createdAt: serverTimestamp(),
+                    submitterUID: currentUserId, // UID anônimo do remetente
+                    status: "recebido" // Status inicial
+                });
+
+                // 4. Limpar formulário e mostrar sucesso
+                showStatusMessage('Relato enviado com sucesso! Obrigado.', 'success');
+                resetForm();
+
+            } catch (error) {
+                console.error("Erro ao enviar relato:", error);
+                showStatusMessage('Erro ao enviar o relato. Tente novamente.', 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+        
+        function setLoading(isLoading) {
+            submitButton.disabled = isLoading;
+            if (isLoading) {
+                submitText.classList.add('hidden');
+                submitSpinner.classList.remove('hidden');
+            } else {
+                submitText.classList.remove('hidden');
+                submitSpinner.classList.add('hidden');
+            }
+        }
+        
+        function showStatusMessage(message, type) {
+            submissionStatus.innerHTML = `<span class="${type === 'error' ? 'text-red-600' : 'text-green-600'} font-medium">${message}</span>`;
+            setTimeout(() => {
+                submissionStatus.innerHTML = '';
+            }, 5000);
+        }
+
+        function resetForm() {
+            submissionForm.reset();
+            identityFields.classList.add('hidden');
+            resetAudioFile();
+            if (isRecording) {
+                mediaRecorder.stop();
+            }
+        }
+
+        // --- LÓGICA DO ADMIN ---
+
+        function loadAdminReports() {
+            if (!isAdmin) return;
+
+            // Se já houver um listener, cancele-o
+            if (firestoreUnsubscribe) {
+                firestoreUnsubscribe();
+            }
+
+            const reportsCollection = collection(db, `artifacts/${appId}/public/data/ouvidoria_reports`);
+            const q = query(reportsCollection); // Futuramente pode ordenar por data
+
+            firestoreUnsubscribe = onSnapshot(q, (snapshot) => {
+                if (snapshot.empty) {
+                    loadingReports.textContent = 'Nenhum relato recebido ainda.';
+                    reportsList.innerHTML = ''; // Limpa a lista caso tenha sido preenchida antes
+                    return;
+                }
+
+                loadingReports.classList.add('hidden');
+                reportsList.innerHTML = ''; // Limpar lista antes de re-renderizar
+                
+                // Ordenar os documentos pela data 'createdAt' no lado do cliente (mais novo primeiro)
+                // É melhor evitar 'orderBy' no Firestore sem índices para apps de demonstração.
+                const docs = snapshot.docs.sort((a, b) => {
+                    const timeA = a.data().createdAt?.toDate() || 0;
+                    const timeB = b.data().createdAt?.toDate() || 0;
+                    return timeB - timeA; // Descendente
+                });
+                
+                docs.forEach(doc => {
+                    const report = doc.data();
+                    renderReportCard(doc.id, report);
+                });
+            }, (error) => {
+                console.error("Erro ao buscar relatos:", error);
+                loadingReports.textContent = 'Erro ao carregar relatos.';
+            });
+        }
+
+        function renderReportCard(docId, report) {
+            const timestamp = report.createdAt?.toDate() || new Date();
+            const formattedDate = timestamp.toLocaleString('pt-BR', {
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit'
+            });
+
+            const card = document.createElement('div');
+            card.className = 'p-5 border border-gray-200 rounded-lg shadow-sm bg-gray-50';
+            card.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 pb-4 border-b border-gray-200">
+                    <div>
+                        <p class="text-xl font-semibold text-gray-800">
+                            <i class="ph ph-user-circle mr-2 text-gray-600"></i>
+                            ${report.submitterName}
+                        </p>
+                        <p class="text-sm text-gray-500 mt-1">
+                            <i class="ph ph-calendar-blank mr-1"></i>
+                            Enviado em: ${formattedDate}
+                        </p>
+                    </div>
+                    <button 
+                        data-id="${docId}"
+                        data-storage-path="${report.storagePath}"
+                        class="delete-button mt-4 sm:mt-0 flex-shrink-0 flex items-center py-2 px-4 bg-red-100 text-red-700 font-semibold rounded-lg shadow-sm hover:bg-red-200 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <i class="ph ph-trash mr-2"></i> Excluir
+                    </button>
+                </div>
+                
+                ${report.description ? `
+                <div class="mb-4">
+                    <p class="text-sm font-medium text-gray-700 mb-1">Descrição Fornecida:</p>
+                    <p class="text-gray-800 bg-white p-3 rounded-md border border-gray-200 whitespace-pre-wrap">${report.description}</p>
+                </div>
+                ` : `
+                <div class="mb-4">
+                    <p class="text-sm text-gray-600 italic">Nenhuma descrição fornecida.</p>
+                </div>
+                `}
+
+                <div>
+                    <p class="text-sm font-medium text-gray-700 mb-2">Áudio:</p>
+                    <audio controls src="${report.audioURL}" class="w-full rounded-lg"></audio>
+                </div>
+            `;
+            reportsList.appendChild(card);
+        }
+        
+        // Delegação de evento para exclusão
+        reportsList.addEventListener('click', async (e) => {
+            const deleteButton = e.target.closest('.delete-button');
+            if (!deleteButton) return;
+
+            const docId = deleteButton.dataset.id;
+            const storagePath = deleteButton.dataset.storagePath;
+
+            // Substituir confirm() por uma UI não-bloqueante seria ideal, mas para demo:
+            if (!confirm("Tem certeza que deseja excluir este relato? Esta ação não pode ser desfeita.")) {
+                return;
+            }
+
+            if (!docId || !storagePath) {
+                alert("Erro: Não foi possível encontrar os dados para exclusão.");
+                return;
+            }
+
+            try {
+                // Desabilitar botão para evitar cliques duplos
+                deleteButton.disabled = true;
+                deleteButton.textContent = "Excluindo...";
+
+                // 1. Excluir do Firestore
+                const docRef = doc(db, `artifacts/${appId}/public/data/ouvidoria_reports`, docId);
+                await deleteDoc(docRef);
+
+                // 2. Excluir do Storage
+                const storageRef = ref(storage, storagePath);
+                await deleteObject(storageRef);
+                
+                // O onSnapshot cuidará de remover o card da UI.
+                console.log("Relato excluído com sucesso.");
+
+            } catch (error) {
+                console.error("Erro ao excluir relato:", error);
+                alert("Ocorreu um erro ao excluir o relato. Verifique o console.");
+                deleteButton.disabled = false;
+                deleteButton.textContent = "Excluir";
+            }
+        });
+
+    </script>
+</body>
+</html>
